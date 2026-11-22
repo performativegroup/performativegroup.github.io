@@ -57,6 +57,14 @@
   .chips { display:flex; flex-wrap:wrap; gap:8px; }
   .chip { all:unset; cursor:pointer; padding:9px 15px; border-radius:99px; background:var(--soft); font-size:14px; font-weight:500; transition:background .15s, color .15s; }
   .chip:hover { background:#e4e4df; } .chip.on { background:var(--ink); color:#fff; }
+  .ideas { display:flex; gap:10px; overflow-x:auto; padding:2px 2px 6px; margin:0 -2px; scrollbar-width:none; }
+  .ideas::-webkit-scrollbar { display:none; }
+  .idea { all:unset; cursor:pointer; flex:0 0 auto; min-width:150px; padding:14px 16px; border-radius:16px; background:#fff; box-shadow:0 0 0 1px rgba(0,0,0,.08); transition:box-shadow .15s, transform .15s; }
+  .idea:hover { box-shadow:0 0 0 1.5px var(--ink); } .idea:active { transform:scale(.98); }
+  .idea b { display:block; font-size:15px; } .idea span { display:block; font-size:13px; color:#555; margin-top:3px; }
+  .quick { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; } .quick .chip { padding:6px 12px; font-size:13px; }
+  .draftnote { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 16px; border-radius:14px; background:#fff; box-shadow:0 0 0 1px rgba(0,0,0,.08); font-size:14px; margin-bottom:16px; }
+  .draftnote button { all:unset; cursor:pointer; font-weight:600; text-decoration:underline; }
   .segs { display:inline-flex; background:var(--soft); border-radius:14px; padding:4px; gap:2px; flex-wrap:wrap; }
   .segs button { all:unset; cursor:pointer; padding:9px 15px; border-radius:11px; font-size:14px; font-weight:600; color:#555; }
   .segs button.on { background:#fff; color:var(--ink); box-shadow:0 1px 3px rgba(0,0,0,.1); }
@@ -175,6 +183,10 @@
 <section id="build"><div class="wrap">
   <div id="builderArea" class="builder">
     <form id="form" novalidate>
+      <div class="draftnote hidden" id="draftNote"><span>We kept what you filled in last time.</span><button type="button" id="startOver">Start over</button></div>
+      <div class="panel"><h3>Start from an idea <small class="muted" style="font-weight:500;font-size:14px">· optional</small></h3><p class="sub">One tap fills in the activity, length, name and rule. Change anything after.</p>
+        <div class="ideas" id="ideas" role="group" aria-label="Challenge ideas"></div>
+      </div>
       <div class="panel"><h3><span class="n">1</span>The activity</h3><p class="sub">What people do each day to count.</p>
         <div class="field"><span class="label" id="groupsLabel">Area</span><div class="chips" id="groups" role="group" aria-labelledby="groupsLabel"></div></div>
         <div class="field" data-f="categories"><span class="label" id="catsLabel">Activities that count <small>· pick one or more</small></span><div class="chips" id="cats" role="group" aria-labelledby="catsLabel"></div><div class="err" data-e="categories"></div></div>
@@ -223,7 +235,7 @@
 
       <div class="panel"><h3><span class="n">5</span>The challenge card</h3><p class="sub">The words people see. We may suggest edits when we review it.</p>
         <div class="two">
-          <div class="field" data-f="title"><label class="label" for="title">Challenge name</label><input type="text" id="title" maxlength="40" placeholder="e.g. Run Week"><div class="err" data-e="title"></div></div>
+          <div class="field" data-f="title"><label class="label" for="title">Challenge name</label><input type="text" id="title" maxlength="40" placeholder="e.g. Run Week"><div class="small muted" id="titleHint" style="margin-top:6px">Suggested from your activity and brand. Type to change it.</div><div class="err" data-e="title"></div></div>
           <div class="field" data-f="rule"><label class="label" for="rule">The rule <small>· one line</small></label><input type="text" id="rule" maxlength="60"><div class="err" data-e="rule"></div></div>
         </div>
               </div>
@@ -232,11 +244,11 @@
         <div class="field" data-f="reward_details"><label class="switch"><div class="t"><b>Reward everyone who finishes</b><span>e.g. 20% off for anyone who does at least 10 of the 14 days.</span></div><input type="checkbox" id="rewardOn"></label>
           <div id="rewardBox" class="hidden" style="margin-top:10px">
             <div class="two">
-              <div class="field" style="margin-bottom:0"><label class="label" for="rewardDetails">The reward</label><input type="text" id="rewardDetails" maxlength="80" placeholder="e.g. 20% off at our store"></div>
+              <div class="field" style="margin-bottom:0"><label class="label" for="rewardDetails">The reward</label><input type="text" id="rewardDetails" maxlength="80" placeholder="e.g. 20% off at our store"><div class="quick" id="rewardQuick"></div></div>
               <div class="field" data-f="reward_min_days" style="margin-bottom:0"><label class="label" for="rewardDays">Days needed</label><div style="display:flex;gap:10px;align-items:center"><input type="number" id="rewardDays" min="1" style="max-width:110px"><span class="muted" id="rewardDaysOf"></span></div><div class="err" data-e="reward_min_days"></div></div>
             </div></div><div class="err" data-e="reward_details"></div></div>
         <div class="field" data-f="top_prize" style="margin-bottom:0"><label class="switch"><div class="t"><b>Prize for the top 3</b><span>The 3 people with the most days done win. Ties go to the most minutes (up to 3 hours a day counts), then whoever joined first.</span></div><input type="checkbox" id="prizeOn"></label>
-          <div id="prizeBox" class="hidden" style="margin-top:10px"><label class="label" for="topPrize">The prize</label><input type="text" id="topPrize" maxlength="120" placeholder="e.g. A free pair of running shoes for each of the top 3">
+          <div id="prizeBox" class="hidden" style="margin-top:10px"><label class="label" for="topPrize">The prize</label><input type="text" id="topPrize" maxlength="120" placeholder="e.g. A free pair of running shoes for each of the top 3"><div class="quick" id="prizeQuick"></div>
             <div class="small muted" style="margin-top:8px">We check the top 3's posts for cheating before anyone wins, then email each winner the code or claim instructions you give us.</div></div><div class="err" data-e="top_prize"></div></div>
         <div class="err" data-e="metric" style="margin-top:8px"></div>
       </div>
@@ -418,12 +430,95 @@ function suggestRule() {
   const verb = { Running:"Run", Walking:"Walk", Cycling:"Ride", Swimming:"Swim", Reading:"Read", Meditation:"Meditate", Yoga:"Do yoga", Studying:"Study", Journaling:"Journal", Cooking:"Cook", Workout:"Work out", Gym:"Train", Writing:"Write", Language:"Practise a language", Coding:"Code", "Music practice":"Practise music", Art:"Make art", Cleaning:"Tidy up", Work:"Focus", Sport:"Play sport", Hiking:"Hike", Dance:"Dance", Pilates:"Do Pilates", Boxing:"Box", HIIT:"Do HIIT", Tennis:"Play tennis", Football:"Play football", Basketball:"Play basketball", Drawing:"Draw", Painting:"Paint", Photography:"Shoot", Singing:"Sing", Guitar:"Play guitar", Piano:"Play piano", Baking:"Bake", Gardening:"Garden", Breathwork:"Breathe", Prayer:"Pray", Volunteering:"Volunteer", Podcasts:"Listen", Audiobooks:"Listen" }[act] || "Do it";
   return st.metric === "km" ? `${verb} ${st.target} km a day` : st.metric === "steps" ? `${whole(st.target)} steps a day` : `${verb} ${st.target} min a day`;
 }
-let ruleTouched = false;
+let ruleTouched = false, titleTouched = false;
+// A name from the activity, the length and the brand: "Nike Run Week", "14-Day Reading", "Calm 30-Day Meditation".
+function suggestTitle() {
+  const act = st.cats[0] || "Challenge";
+  const short = { Running:"Run", Walking:"Walk", Cycling:"Ride", Swimming:"Swim", Workout:"Workout", Reading:"Reading", Meditation:"Meditation" }[act] || act;
+  const span = st.days === 7 ? `${short} Week` : st.days === 30 ? `${short} Month` : `${st.days}-Day ${short}`;
+  const brand = $("#company").value.trim();
+  const withBrand = brand ? `${brand} ${span}` : span;
+  return (withBrand.length <= 40 ? withBrand : span).slice(0, 40);
+}
+// One-tap starting points. Each fills the activity, how it's measured, the target, the length and (if you
+// haven't written your own) the name and rule.
+const IDEAS = [
+  { name:"Run week", note:"3 km a day · 7 days", group:"Exercise", cats:["Running"], metric:"km", target:3, days:7 },
+  { name:"Reading month", note:"20 min a day · 30 days", group:"Learning", cats:["Reading"], metric:"time", target:20, days:30, reward:true },
+  { name:"10k steps", note:"10,000 steps · 14 days", group:"Exercise", cats:["Walking"], metric:"steps", target:10000, days:14 },
+  { name:"Mindful mornings", note:"10 min a day · 21 days", group:"Mind", cats:["Meditation", "Breathwork"], metric:"time", target:10, days:21, reward:true },
+  { name:"Gym streak", note:"45 min a day · 14 days", group:"Exercise", cats:["Gym", "Workout"], metric:"time", target:45, days:14, reward:true },
+  { name:"Study sprint", note:"1 hr a day · 14 days", group:"Learning", cats:["Studying"], metric:"time", target:60, days:14, reward:true },
+  { name:"Cook at home", note:"30 min a day · 7 days", group:"Home", cats:["Cooking"], metric:"time", target:30, days:7, reward:true },
+];
+function drawIdeas() {
+  $("#ideas").innerHTML = IDEAS.map((x, i) => `<button type="button" class="idea" data-i="${i}"><b>${esc(x.name)}</b><span>${esc(x.note)}</span></button>`).join("");
+  $$("#ideas .idea").forEach(b => b.onclick = () => {
+    const x = IDEAS[Number(b.dataset.i)];
+    Object.assign(st, { group:x.group, cats:[...x.cats], metric:x.metric, target:x.target, days:x.days });
+    if (x.reward && !st.rewardOn && !st.prizeOn) { st.rewardOn = true; $("#rewardDays").value = Math.max(1, Math.round(x.days * 0.7)); }
+    if (st.metric !== "time") { st.rewardOn = false; st.prizeOn = false; }
+    titleTouched = false; ruleTouched = false; $("#title").value = "";
+    autoMetric(); drawAll(); saveDraft();
+    $("#title").closest(".panel").scrollIntoView({ behavior:"smooth", block:"center" });
+  });
+}
+// Reward ideas: tap to fill.
+const REWARD_IDEAS = ["20% off at our store", "Free delivery on your next order", "A free month's subscription", "Buy one, get one free"];
+const PRIZE_IDEAS = ["A £100 gift card for each of the top 3", "A free product of their choice for each of the top 3"];
+function drawQuick() {
+  $("#rewardQuick").innerHTML = REWARD_IDEAS.map(t => `<button type="button" class="chip" data-t="${esc(t)}">${esc(t)}</button>`).join("");
+  $$("#rewardQuick .chip").forEach(b => b.onclick = () => { $("#rewardDetails").value = b.dataset.t; $("#rewardDetails").dispatchEvent(new Event("input", { bubbles:true })); });
+  $("#prizeQuick").innerHTML = PRIZE_IDEAS.map(t => `<button type="button" class="chip" data-t="${esc(t)}">${esc(t)}</button>`).join("");
+  $$("#prizeQuick .chip").forEach(b => b.onclick = () => { $("#topPrize").value = b.dataset.t; $("#topPrize").dispatchEvent(new Event("input", { bubbles:true })); });
+}
+// A work email fills in the company and website if they're still empty ("sam@calmbrew.com" → Calmbrew,
+// calmbrew.com). Personal email providers are skipped.
+const PERSONAL = new Set("gmail.com googlemail.com yahoo.com yahoo.co.uk hotmail.com hotmail.co.uk outlook.com live.com icloud.com me.com mac.com aol.com proton.me protonmail.com qq.com 163.com 126.com gmx.com mail.com yandex.com".split(" "));
+function fillFromEmail() {
+  const m = $("#email").value.trim().toLowerCase().match(/^[^@\s]+@([a-z0-9.-]+\.[a-z]{2,})$/);
+  if (!m || PERSONAL.has(m[1])) return;
+  const domain = m[1].replace(/^(mail|email|www)\./, "");
+  if (!$("#website").value.trim()) $("#website").value = domain;
+  if (!$("#company").value.trim()) {
+    const base = domain.split(".")[0];
+    $("#company").value = base.charAt(0).toUpperCase() + base.slice(1);
+    drawPreview();
+  }
+}
+// Saved as you go in this browser, so leaving the page doesn't lose anything (the logo isn't kept).
+const DRAFT_KEY = "performative-sponsor-draft";
+const DRAFT_FIELDS = ["company", "website", "about", "title", "rule", "rewardDetails", "rewardDays", "topPrize", "cname", "email", "phone", "notes"];
+let draftTimer;
+function saveDraft() {
+  clearTimeout(draftTimer);
+  draftTimer = setTimeout(() => {
+    try {
+      const fields = Object.fromEntries(DRAFT_FIELDS.map(id => [id, $("#" + id).value]));
+      const { logo, ...rest } = st;
+      localStorage.setItem(DRAFT_KEY, JSON.stringify({ st: rest, fields, titleTouched, ruleTouched, at: Date.now() }));
+    } catch {}
+  }, 300);
+}
+function loadDraft() {
+  try {
+    const d = JSON.parse(localStorage.getItem(DRAFT_KEY) || "null");
+    if (!d || Date.now() - d.at > 30 * 864e5) return false;
+    Object.assign(st, d.st, { logo:null });
+    if (st.start < addDays(hkToday(), 5)) st.start = addDays(hkToday(), 14);
+    for (const [id, v] of Object.entries(d.fields || {})) if ($("#" + id) && v) $("#" + id).value = v;
+    titleTouched = !!d.titleTouched; ruleTouched = !!d.ruleTouched;
+    return Object.values(d.fields || {}).some(v => v) || true;
+  } catch { return false; }
+}
+function clearDraft() { try { localStorage.removeItem(DRAFT_KEY); } catch {} }
 function drawPreview() {
   const c = /^#[0-9A-F]{6}$/i.test(st.color) ? st.color : "#2340FF";
   $("#pv").style.background = c;
   const name = $("#company").value.trim() || "Your brand";
   $("#pvWm").innerHTML = (st.logo ? `<img src="${st.logo.url}" alt="">` : "") + esc(name.toUpperCase()) + (st.slot ? " · FEATURED" : "");
+  if (!titleTouched) $("#title").value = suggestTitle();
+  $("#titleHint").classList.toggle("hidden", titleTouched);
   $("#pvTitle").textContent = $("#title").value.trim() || "Your challenge";
   if (!ruleTouched) $("#rule").value = suggestRule();
   $("#pvMeta").textContent = `${$("#rule").value || suggestRule()} · ${st.days} days · ${st.region ? countryName(st.region) : "Worldwide"}`;
@@ -487,7 +582,10 @@ function drawRewards() {
 $("#rewardOn").onchange = e => { st.rewardOn = e.target.checked; if (st.rewardOn) $("#rewardDays").value = Math.max(1, Math.round(st.days * 0.7)); autoMetric(); drawAll(); };
 $("#prizeOn").onchange = e => { st.prizeOn = e.target.checked; autoMetric(); drawAll(); };
 
-["company", "title"].forEach(id => $("#" + id).addEventListener("input", drawPreview));
+$("#company").addEventListener("input", drawPreview);
+$("#title").addEventListener("input", () => { titleTouched = $("#title").value.trim() !== ""; drawPreview(); });
+$("#email").addEventListener("change", fillFromEmail);
+$("#email").addEventListener("blur", fillFromEmail);
 $("#rule").addEventListener("input", () => { ruleTouched = true; drawPreview(); });
 const setColor = hex => { hex = hex.toUpperCase(); if (!/^#[0-9A-F]{6}$/.test(hex)) return; st.color = hex; $("#color").value = hex; $("#colorPick").value = hex; drawPreview(); };
 $("#colorPick").oninput = e => setColor(e.target.value);
@@ -558,6 +656,7 @@ $("#form").onsubmit = async e => {
     if (error) { try { out = await error.context.json(); } catch { out = { error: "Couldn't send. Please try again." }; } }
     if (!out?.ok) { if (out?.errors) showErrors(out.errors); $("#formErr").textContent = out?.error || "Couldn't send. Please try again."; return; }
     $("#doneEmail").textContent = req.email; $("#doneRef").textContent = out.reference;
+    clearDraft();
     $("#builderArea").classList.add("hidden"); $("#doneArea").classList.remove("hidden"); scrollTo({ top:0, behavior:"smooth" });
   } catch { $("#formErr").textContent = "Couldn't send. Check your connection and try again."; }
   finally { btn.disabled = false; btn.textContent = "Send for review"; }
@@ -571,6 +670,12 @@ $("#form").addEventListener("input", e => { const f = e.target.closest("[data-f]
 $("#form").addEventListener("click", e => { const f = e.target.closest("[data-f=categories]"); if (f) { f.classList.remove("bad"); $("[data-e=categories]").textContent = ""; } });
 $("#another").onclick = e => { e.preventDefault(); $("#doneArea").classList.add("hidden"); $("#builderArea").classList.remove("hidden"); };
 
+// Any change is saved as a draft.
+$("#form").addEventListener("input", saveDraft);
+$("#form").addEventListener("click", e => { if (e.target.closest("button, input[type=checkbox]")) saveDraft(); });
+$("#startOver").onclick = () => { clearDraft(); location.reload(); };
+if (loadDraft()) $("#draftNote").classList.remove("hidden");
+drawIdeas(); drawQuick();
 drawAll();
 </script>
 </body>
