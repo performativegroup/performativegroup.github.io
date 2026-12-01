@@ -1,0 +1,8 @@
+# macOS folder files: they list a folder's file names and would be served publicly by GitHub Pages
+.DS_Store
+**/.DS_Store
+# Never publish secrets
+.env
+.env.*
+*.p8
+*.pem
