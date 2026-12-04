@@ -840,7 +840,7 @@ function editChallenge(orig) {
           <div class="chips" id="catChips"></div><div class="err" data-err="categories"></div>
         </div>
 
-        <div class="card section" id="sec-schedule"><h3>When</h3><p>Days run midnight to midnight, Hong Kong time. Both dates count.</p>
+        <div class="card section" id="sec-schedule"><h3>When</h3><p>Days run midnight to midnight in each person's own time zone. Both dates count. It closes once the last day is over everywhere.</p>
           <div class="flabel">Length</div>
           <div class="segs" id="lenSegs" style="margin-bottom:14px">${[7, 14, 21, 30].map(n => `<button type="button" data-len="${n}">${n} days</button>`).join("")}<button type="button" data-len="custom">Custom</button></div>
           <div class="two">
@@ -877,7 +877,7 @@ function editChallenge(orig) {
           <label class="f" style="margin-top:12px"><span>Note under the card <small>· optional</small></span><input type="text" name="cover_note" maxlength="200" placeholder="e.g. Do 10 of the 14 days for 15% off Northline gear" value="${esc(c.cover_note || "")}"></label>
         </div>
 
-        <div class="card section" id="sec-reward"><h3>Reward & emails</h3><p>Everyone who does it on at least this many days gets the code by email the morning after it ends. Leave the days empty for no reward.</p>
+        <div class="card section" id="sec-reward"><h3>Reward & emails</h3><p>Everyone who does it on at least this many days gets the code by email the day after it ends. Leave the days empty for no reward.</p>
           <div class="grid2" style="display:grid; grid-template-columns:minmax(0,160px) minmax(0,1fr); gap:12px">
             <label class="f"><span>Days needed</span><input type="number" name="reward_min_days" min="1" placeholder="e.g. 10" value="${esc(c.reward_min_days ?? "")}"><div class="err" data-err="reward_days"></div></label>
             <label class="f"><span>What they get <small>· shown in the app and emails</small></span><input type="text" name="reward_details" maxlength="200" placeholder="e.g. 15% off all Fernhill gear" value="${esc(c.reward_details || "")}"><div class="err" data-err="reward_details"></div></label>
@@ -894,7 +894,7 @@ function editChallenge(orig) {
           <div class="row" style="gap:8px; margin-top:14px; flex-wrap:wrap">
             ${isNew ? `<span class="help">Save it first to preview the emails.</span>` : `<button type="button" class="btn line small" data-preview="joined">Email me the welcome email</button><button type="button" class="btn line small" data-preview="ended">Email me a results email</button>${c.top_prize ? `<button type="button" class="btn line small" data-preview="winner">Email me a winner email</button>` : ""}`}
           </div>
-          <div class="help">People get a welcome email when they join, and their results the morning after it ends (nothing if they did no days). They can turn these off in the app's Settings.</div>
+          <div class="help">People get a welcome email when they join, and their results the day after it ends (nothing if they did no days). They can turn these off in the app's Settings.</div>
         </div>
 
         <div class="card section" id="sec-how"><h3>How it works</h3><p>Short steps on the challenge page. Drag isn't needed: use the arrows.</p>
@@ -907,7 +907,7 @@ function editChallenge(orig) {
           <div class="switch" style="cursor:default"><div class="t"><b>Daily reminder</b><span>Only if they haven't done it yet that day.</span></div>
             <input type="time" name="reminder_time" value="${esc((c.reminder_time || "").slice(0, 5))}" style="width:120px"></div>
           <label class="switch"><div class="t"><b>Ending soon</b><span>2 days before the end, at 9:00.</span></div><input type="checkbox" name="notify_ending" ${c.notify_ending !== false ? "checked" : ""}></label>
-          <label class="switch"><div class="t"><b>Results</b><span>The morning after it ends: how they did.</span></div><input type="checkbox" name="notify_results" ${c.notify_results !== false ? "checked" : ""}></label>
+          <label class="switch"><div class="t"><b>Results</b><span>The day after it ends: how they did.</span></div><input type="checkbox" name="notify_results" ${c.notify_results !== false ? "checked" : ""}></label>
           <label class="f" style="margin-top:12px"><span>Announcement <small>· optional, added to the "starts today" message</small></span><input type="text" name="announcement" maxlength="140" placeholder="e.g. Free coached run Saturday 8am, Central Pier" value="${esc(c.announcement || "")}"></label>
         </div>
 
@@ -1135,7 +1135,7 @@ function editChallenge(orig) {
     const rows = data || [];
     const sent = rows.some(x => x.emailed);
     box.innerHTML = `<div class="card" style="margin-top:16px; background:#f6f6f4; box-shadow:none">
-      <b>Top 3 ${ended ? "" : "so far"}</b><div class="help" style="margin:4px 0 10px">${ended ? "Open each person's posts to check them. Disqualify anyone who cheated and the next person moves up." : "It's still running. Check back the morning after it ends."}</div>
+      <b>Top 3 ${ended ? "" : "so far"}</b><div class="help" style="margin:4px 0 10px">${ended ? "Open each person's posts to check them. Disqualify anyone who cheated and the next person moves up." : "It's still running. Check back the day after it ends."}</div>
       ${rows.length ? `<table style="width:100%"><thead><tr><th>Place</th><th>Person</th><th>Days</th><th>Minutes</th><th></th></tr></thead><tbody>
         ${rows.map(x => `<tr style="${x.status === "disqualified" ? "opacity:.5" : ""}"><td>${x.place ? (x.place === 1 ? "1st" : x.place === 2 ? "2nd" : "3rd") : "—"}</td>
           <td><b>${esc(x.name || x.handle)}</b> <span class="muted">@${esc(x.handle)}</span>${x.reason ? `<div class="help">${esc(x.reason)}</div>` : ""}</td>
