@@ -164,6 +164,17 @@
   .pcard h4 { font-family:var(--display); font-weight:var(--title-weight); letter-spacing:-.035em; font-size:27px; }
   .panel h3 { font-weight:var(--title-weight); }
 
+  /* Folded optional sections: the site's FAQ style is undone here (left-aligned, one "+" that turns to "−"). */
+  .more { margin-top:18px; border-top:1px solid var(--hair); border-bottom:0; padding:16px 0 0; }
+  .more > summary { justify-content:flex-start; align-items:center; gap:10px; font-family:inherit; font-size:15px; font-weight:600; letter-spacing:0; }
+  .more > summary::after { content:none; }
+  .more > summary::before { content:"+"; flex:none; display:inline-grid; place-items:center; width:24px; height:24px; border-radius:50%; background:var(--soft); font-weight:500; font-size:16px; line-height:1; }
+  .more[open] > summary::before { content:"−"; }
+  .more > summary { flex-wrap:wrap; row-gap:2px; }
+  .more > summary small { color:var(--muted); font-weight:500; font-size:13px; flex-basis:100%; padding-left:34px; }
+  .more .places { margin-top:14px; }
+  .more p.sub { color:var(--muted); max-width:none; }
+  .morehead { font-size:17px; margin:18px 0 4px; }
 </style>
 </head>
 <body id="top">
@@ -178,24 +189,19 @@
 <div class="wrap qhead">
   <a class="back" href="/sponsor/">← How sponsoring works</a>
   <h1>Build your challenge.</h1>
-  <p>Change anything and the estimate updates. Reach is based on how many people are on Performative where you choose, and how popular your activity is with them right now. Nothing is charged until we've approved it.</p>
+  <p>Four short steps, with your price updating as you go. Nothing is charged until we've approved it.</p>
 </div>
 <section id="build"><div class="wrap">
   <div id="builderArea" class="builder">
     <form id="form" novalidate>
       <div class="draftnote hidden" id="draftNote"><span>We kept what you filled in last time.</span><button type="button" id="startOver">Start over</button></div>
-      <div class="panel"><h3>Start from an idea <small class="muted" style="font-weight:500;font-size:14px">· optional</small></h3><p class="sub">One tap fills in the activity, length, name and rule. Change anything after.</p>
-        <div class="ideas" id="ideas" role="group" aria-label="Challenge ideas"></div>
-      </div>
-      <div class="panel"><h3><span class="n">1</span>The activity</h3><p class="sub">What people do each day to count.</p>
+      <div class="panel"><h3><span class="n">1</span>Your challenge</h3><p class="sub">Tap an idea to fill everything in, or set it up yourself. Days run midnight to midnight in each person's own time zone.</p>
+        <div class="field"><div class="ideas" id="ideas" role="group" aria-label="Challenge ideas"></div></div>
         <div class="field"><span class="label" id="groupsLabel">Area</span><div class="chips" id="groups" role="group" aria-labelledby="groupsLabel"></div></div>
         <div class="field" data-f="categories"><span class="label" id="catsLabel">Activities that count <small>· pick one or more</small></span><div class="chips" id="cats" role="group" aria-labelledby="catsLabel"></div><div class="err" data-e="categories"></div></div>
         <div class="field"><span class="label" id="metricLabel">Measured by</span><div class="segs" id="metric" role="group" aria-labelledby="metricLabel"></div><div class="small muted" id="metricHelp" style="margin-top:8px"></div></div>
         <div class="field" data-f="daily_target"><label class="label" id="targetLabel" for="target">Daily target</label>
           <div style="display:flex; gap:10px; align-items:center"><input type="number" id="target" min="1" style="max-width:160px"><span class="muted" id="targetUnit"></span></div><div class="err" data-e="daily_target"></div></div>
-      </div>
-
-      <div class="panel"><h3><span class="n">2</span>How long, and when</h3><p class="sub">First choose how many days it runs, then when it starts. Days run midnight to midnight, Hong Kong time.</p>
         <div class="field"><span class="label" id="lensLabel">Length</span><div class="segs" id="lens" role="group" aria-labelledby="lensLabel"></div>
           <input type="range" id="days" min="3" max="60" step="1" aria-label="Length in days" style="margin-top:14px"><div class="rangeval"><span>3 days</span><b id="daysVal"></b><span>60 days</span></div></div>
         <div class="two dates">
@@ -204,7 +210,7 @@
         </div>
       </div>
 
-      <div class="panel"><h3><span class="n">3</span>Who and how many</h3><p class="sub">Open it to everyone, or to people in one country.</p>
+      <div class="panel"><h3><span class="n">2</span>Reach and placement</h3><p class="sub">Who can join, how many, and where your card shows.</p>
         <div class="field"><div class="segs" id="where" role="group" aria-label="Who can join"><button type="button" data-w="world" aria-pressed="true">🌍 Worldwide</button><button type="button" data-w="country" aria-pressed="false">One country</button></div></div>
         <div class="field hidden" id="countryField"><label class="label" for="country">Country</label><select id="country"></select></div>
         <div class="field" data-f="capacity"><span class="label" id="capLabel">Number of spots</span>
@@ -213,16 +219,15 @@
           <input type="range" id="cap" min="50" max="5000" step="50" aria-label="Number of spots" style="margin-top:14px"><div class="rangeval"><span>50</span><b id="capVal"></b><span>5,000</span></div><div class="err" data-e="capacity"></div></div>
         <div class="field" data-f="featured_on" style="margin-bottom:0"><span class="label" id="slotsLabel">Placement</span>
           <div class="slots" id="slots" role="group" aria-labelledby="slotsLabel"></div><div class="err" data-e="featured_on"></div></div>
+        <details class="more" id="placesMore"><summary>See how each placement looks</summary>
+          <div class="places" id="places" role="group" aria-label="Placement examples"></div>
+        </details>
       </div>
 
-      <div class="panel" id="placesPanel"><h3>How each placement looks</h3><p class="sub">The Challenges page in the app, with your card in each spot. Tap one to choose it.</p>
-        <div class="places" id="places" role="group" aria-label="Placement examples"></div>
-      </div>
-
-      <div class="panel"><h3><span class="n">4</span>Your brand</h3><p class="sub">How your challenge looks in the app.</p>
+      <div class="panel"><h3><span class="n">3</span>Your brand</h3><p class="sub">Your name, logo and colour, and the words on your card. We may suggest edits when we review it.</p>
         <div class="two">
-          <div class="field" data-f="company"><label class="label" for="company">Company or brand name</label><input type="text" id="company" maxlength="60" autocomplete="organization"><div class="err" data-e="company"></div></div>
-          <div class="field" data-f="website"><label class="label" for="website">Website <small>· optional, shown as a link in the app</small></label><input type="text" inputmode="url" autocomplete="url" autocapitalize="off" spellcheck="false" id="website" maxlength="200" placeholder="yourbrand.com"><div class="err" data-e="website"></div></div>
+            <div class="field" data-f="company"><label class="label" for="company">Company or brand name</label><input type="text" id="company" maxlength="60" autocomplete="organization"><div class="err" data-e="company"></div></div>
+            <div class="field" data-f="title"><label class="label" for="title">Challenge name</label><input type="text" id="title" maxlength="40" placeholder="e.g. Run Week"><div class="small muted" id="titleHint" style="margin-top:6px">Suggested from your activity and brand. Type to change it.</div><div class="err" data-e="title"></div></div>
         </div>
         <div class="field" data-f="logo"><span class="label">Logo <small>· PNG or JPEG, under 1.5 MB · shown in a circle</small></span>
           <label class="drop" id="drop"><span class="ph" id="logoPh">＋</span><img id="logoImg" class="hidden" alt="Your logo"><div style="min-width:0"><b id="logoName" style="overflow-wrap:anywhere">Choose a file or drop it here</b><div class="small muted">It's cropped to a circle, so keep it centred with a little space around it.</div></div>
@@ -230,17 +235,13 @@
         <div class="field" data-f="color"><span class="label">Brand colour</span>
           <div class="colorrow"><input type="color" id="colorPick" value="#2340FF" aria-label="Pick a colour"><input type="text" id="color" value="#2340FF" maxlength="7" aria-label="Brand colour as a hex code"><div class="sw" id="swatches"></div></div>
           <div class="small" id="contrast" style="margin-top:8px"></div><div class="err" data-e="color"></div></div>
+            <div class="field" data-f="rule"><label class="label" for="rule">The rule <small>· one line</small></label><input type="text" id="rule" maxlength="60"><div class="err" data-e="rule"></div></div>
+        <details class="more" id="brandMore"><summary>More options <small>Website, about your brand, rewards and prizes</small></summary>
+          <div style="margin-top:14px">
+            <div class="field" data-f="website"><label class="label" for="website">Website <small>· optional, shown as a link in the app</small></label><input type="text" inputmode="url" autocomplete="url" autocapitalize="off" spellcheck="false" id="website" maxlength="200" placeholder="yourbrand.com"><div class="err" data-e="website"></div></div>
         <div class="field" style="margin-bottom:0"><label class="label" for="about">About your brand <small>· shown when people tap "Sponsored", optional</small></label><textarea id="about" maxlength="400" placeholder="Two sentences about who you are."></textarea></div>
-      </div>
-
-      <div class="panel"><h3><span class="n">5</span>The challenge card</h3><p class="sub">The words people see. We may suggest edits when we review it.</p>
-        <div class="two">
-          <div class="field" data-f="title"><label class="label" for="title">Challenge name</label><input type="text" id="title" maxlength="40" placeholder="e.g. Run Week"><div class="small muted" id="titleHint" style="margin-top:6px">Suggested from your activity and brand. Type to change it.</div><div class="err" data-e="title"></div></div>
-          <div class="field" data-f="rule"><label class="label" for="rule">The rule <small>· one line</small></label><input type="text" id="rule" maxlength="60"><div class="err" data-e="rule"></div></div>
-        </div>
-              </div>
-
-      <div class="panel"><h3><span class="n">6</span>Rewards <small class="muted" style="font-weight:500;font-size:14px">· optional</small></h3><p class="sub">Offer a reward to everyone who finishes, a prize for the top 3, both, or neither. You supply the codes; we email them only to the people who earn them, so you never receive anyone's personal details. Rewards need a Time challenge (measured by the app's timer).</p>
+            <h4 class="morehead">Rewards</h4>
+            <p class="sub">Offer a reward to everyone who finishes, a prize for the top 3, both, or neither. You supply the codes; we email them only to the people who earn them, so you never receive anyone's personal details. Rewards need a Time challenge (measured by the app's timer).</p>
         <div class="field" data-f="reward_details"><label class="switch"><div class="t"><b>Reward everyone who finishes</b><span>e.g. 20% off for anyone who does at least 10 of the 14 days.</span></div><input type="checkbox" id="rewardOn"></label>
           <div id="rewardBox" class="hidden" style="margin-top:10px">
             <div class="two">
@@ -251,16 +252,20 @@
           <div id="prizeBox" class="hidden" style="margin-top:10px"><label class="label" for="topPrize">The prize</label><input type="text" id="topPrize" maxlength="120" placeholder="e.g. A free pair of running shoes for each of the top 3"><div class="quick" id="prizeQuick"></div>
             <div class="small muted" style="margin-top:8px">We check the top 3's posts for cheating before anyone wins, then email each winner the code or claim instructions you give us.</div></div><div class="err" data-e="top_prize"></div></div>
         <div class="err" data-e="metric" style="margin-top:8px"></div>
+          </div>
+        </details>
       </div>
 
-      <div class="panel"><h3><span class="n">7</span>Your details</h3><p class="sub">So we can reply and send your invoice.</p>
+      <div class="panel"><h3><span class="n">4</span>Your details</h3><p class="sub">So we can reply and send your invoice. Nothing is charged until we've approved it.</p>
         <div class="two">
           <div class="field" data-f="contact_name"><label class="label" for="cname">Your name</label><input type="text" id="cname" autocomplete="name"><div class="err" data-e="contact_name"></div></div>
           <div class="field" data-f="email"><label class="label" for="email">Work email</label><input type="email" id="email" autocomplete="email"><div class="err" data-e="email"></div></div>
         </div>
+        <div class="field" data-f="agree" style="margin-bottom:0"><label class="switch"><div class="t"><b>I agree to the <a href="/sponsor/#terms" target="_blank" rel="noopener noreferrer">sponsor terms</a></b><span>Nothing is charged now. You pay only after we approve it.</span></div><input type="checkbox" id="agree"></label><div class="err" data-e="agree"></div></div>
+        <details class="more" id="detailsMore"><summary>Add a phone number or a note</summary>
         <div class="field"><label class="label" for="phone">Phone <small>· optional</small></label><input type="tel" id="phone" autocomplete="tel"></div>
         <div class="field"><label class="label" for="notes">Anything else? <small>· optional</small></label><textarea id="notes" maxlength="1000" placeholder="Goals, timing, a product launch it ties into…"></textarea></div>
-        <div class="field" data-f="agree" style="margin-bottom:0"><label class="switch"><div class="t"><b>I agree to the <a href="/sponsor/#terms" target="_blank" rel="noopener noreferrer">sponsor terms</a></b><span>Nothing is charged now. You pay only after we approve it.</span></div><input type="checkbox" id="agree"></label><div class="err" data-e="agree"></div></div>
+        </details>
       </div>
       <div class="err" id="formErr" role="alert" style="margin:0 0 12px"></div>
       <button type="submit" class="btn" id="submit" style="width:100%; padding:17px">Send for review</button>
@@ -456,7 +461,8 @@ function drawIdeas() {
   $$("#ideas .idea").forEach(b => b.onclick = () => {
     const x = IDEAS[Number(b.dataset.i)];
     Object.assign(st, { group:x.group, cats:[...x.cats], metric:x.metric, target:x.target, days:x.days });
-    if (x.reward && !st.rewardOn && !st.prizeOn) { st.rewardOn = true; $("#rewardDays").value = Math.max(1, Math.round(x.days * 0.7)); }
+    // Rewards are optional and folded away: an idea only suggests the days needed, ready if they turn one on.
+    if (x.reward && !st.rewardOn) $("#rewardDays").value = Math.max(1, Math.round(x.days * 0.7));
     if (st.metric !== "time") { st.rewardOn = false; st.prizeOn = false; }
     titleTouched = false; ruleTouched = false; $("#title").value = "";
     autoMetric(); drawAll(); saveDraft();
@@ -624,6 +630,8 @@ drop.addEventListener("drop", e => takeLogo(e.dataTransfer.files[0]));
 const tintOf = hex => { const n = parseInt(hex.slice(1), 16); return "#" + [n >> 16 & 255, n >> 8 & 255, n & 255].map(v => Math.round(v * .12 + 255 * .88).toString(16).padStart(2, "0")).join("").toUpperCase(); };
 function showErrors(errors) {
   $$("[data-e]").forEach(e => e.textContent = errors[e.dataset.e] || ""); $$("[data-f]").forEach(f => f.classList.toggle("bad", !!errors[f.dataset.f]));
+  // A problem inside a folded section opens it, so the message can be seen.
+  Object.keys(errors).forEach(k => { $(`[data-f=${k}]`)?.closest("details")?.setAttribute("open", ""); $(`[data-e=${k}]`)?.closest("details")?.setAttribute("open", ""); });
   const first = Object.keys(errors)[0]; if (first) $(`[data-f=${first}]`)?.scrollIntoView({ behavior:"smooth", block:"center" });
 }
 $("#form").onsubmit = async e => {
@@ -675,6 +683,9 @@ $("#form").addEventListener("input", saveDraft);
 $("#form").addEventListener("click", e => { if (e.target.closest("button, input[type=checkbox]")) saveDraft(); });
 $("#startOver").onclick = () => { clearDraft(); location.reload(); };
 if (loadDraft()) $("#draftNote").classList.remove("hidden");
+// Folded sections that already hold something (from a saved draft) start open.
+if (st.rewardOn || st.prizeOn || $("#website").value || $("#about").value) $("#brandMore").setAttribute("open", "");
+if ($("#phone").value || $("#notes").value) $("#detailsMore").setAttribute("open", "");
 drawIdeas(); drawQuick();
 drawAll();
 </script>
