@@ -8,14 +8,13 @@
   if (window.top === window.self) document.getElementById("antiClickjack").remove();
   else window.top.location = window.self.location.href;
 </script>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://rwyopnhqcnwsxcgpwgtr.supabase.co; connect-src https://rwyopnhqcnwsxcgpwgtr.supabase.co wss://rwyopnhqcnwsxcgpwgtr.supabase.co; base-uri 'none'; object-src 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://rwyopnhqcnwsxcgpwgtr.supabase.co; connect-src https://rwyopnhqcnwsxcgpwgtr.supabase.co wss://rwyopnhqcnwsxcgpwgtr.supabase.co; base-uri 'none'; object-src 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Performative Admin</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" integrity="sha384-0w2KAL2YHP6wKOkUDzkCDGgVvfmHnj02DHeQ6XcHOgTfFsGyonKOpShMH1x6nk9o" crossorigin="anonymous"></script>
+<link href="/assets/fonts.css" rel="stylesheet">
+<script src="/assets/vendor/supabase.js" integrity="sha384-0w2KAL2YHP6wKOkUDzkCDGgVvfmHnj02DHeQ6XcHOgTfFsGyonKOpShMH1x6nk9o" crossorigin="anonymous"></script>
 <style>
   /* The app's look: black on white, one soft grey surface (no outlines), Inter Tight Bold titles,
      the system font for everything else, capsules and 14px corners. Colour only from sponsors. */

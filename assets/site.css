@@ -4,7 +4,7 @@
 :root {
   /* A warm off-white page, like paper, with warm greys to match. Cards stay pure white so they lift off it. */
   --ink:#0A0A0A; --paper:#F5F4F0; --card:#FFFFFF; --bg:#ECEBE5; --soft:#ECEBE5; --soft2:#E0DFD8; --hair:#E2E1DA;
-  --muted:#5C5C5C; --red:#D6281F; --green:#16834A; --brand:#2340FF; --accent:#2340FF;
+  --muted:#5C5C5C; --red:#D6281F; --green:#12703F; --brand:#2340FF; --accent:#2340FF;
   --sans:-apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter Tight", system-ui, sans-serif;
   --display:"Inter Tight", -apple-system, system-ui, sans-serif;
   --serif:"Instrument Serif", Georgia, serif;
