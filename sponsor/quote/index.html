@@ -286,7 +286,7 @@
           <li>Start, reminder and results notifications to everyone in it</li>
           <li>Live report link from day one</li>
           <li>Halftime and final reports by email</li>
-          <li>Counts and totals only, never anyone's personal or Apple Health data</li>
+          <li>Counts and totals only, never anyone's personal data</li>
           <li id="incFeat" class="hidden"></li>
         </ul>
       </div>
@@ -335,10 +335,8 @@ const GROUPS = { Exercise:["Workout", "Walking", "Running", "Gym", "Yoga", "Cycl
   Arts:["Music practice", "Art", "Writing", "Drawing", "Painting", "Photography", "Video editing", "Guitar", "Piano", "Singing", "Songwriting & producing", "Knitting & sewing", "Pottery", "Calligraphy", "Design", "Fashion design"],
   Home:["Cooking", "Cleaning", "Baking", "Meal prep", "Gardening", "Laundry", "DIY", "Decluttering", "Morning routine", "Sleep routine"],
   Social:["Volunteering", "Book club", "Coffee meetup", "Fitness class", "Run club", "Walking club", "Community event", "Networking", "Charity event", "Exploring"] };
-const METRICS = { time:{ label:"Time", unit:"minutes a day", def:20, help:"Timed in the app with a live photo at the end." },
-  km:{ label:"Distance", unit:"km a day", def:3, help:"From the person's Apple Health workout, so it can't be typed in. Your report shows joins and posts, never distances. Rewards and prizes need a Time challenge." },
-  steps:{ label:"Steps", unit:"steps a day", def:8000, help:"From Apple Health's daily step count. Your report shows joins and posts, never step counts. Rewards and prizes need a Time challenge." } };
-const DISTANCE = new Set(["Running","Walking","Cycling","Swimming"]);
+// Every challenge is measured by time: the app times each session and it ends with a live photo.
+const METRICS = { time:{ label:"Time", unit:"minutes a day", def:20, help:"Timed in the app, with a live photo at the end." } };
 const COUNTRY_CODES = "AE AR AT AU BE BR CA CH CL CN CO CZ DE DK EG ES FI FR GB GR HK HU ID IE IL IN IT JP KR KW MO MX MY NG NL NO NZ PH PK PL PT QA RO SA SE SG TH TR TW UA US VN ZA".split(" ");
 const regionNames = new Intl.DisplayNames(["en"], { type:"region" });
 const countryName = c => c === "HK" ? "Hong Kong" : c === "MO" ? "Macau" : (regionNames.of(c) || c);
@@ -348,7 +346,7 @@ const hkToday = () => new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 1
 const addDays = (iso, n) => { const d = new Date(iso + "T00:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
 const nice = iso => new Date(iso + "T00:00:00Z").toLocaleDateString("en-GB", { weekday:"short", day:"numeric", month:"short", timeZone:"UTC" });
 
-const st = { group:"Exercise", cats:["Running"], metric:"km", target:3, start: addDays(hkToday(), 14), days:14, region:null, cap:250, slot:null, rewardOn:false, prizeOn:false, color:"#2340FF", logo:null };
+const st = { group:"Exercise", cats:["Running"], metric:"time", target:30, start: addDays(hkToday(), 14), days:14, region:null, cap:250, slot:null, rewardOn:false, prizeOn:false, color:"#2340FF", logo:null };
 let taken = [], slotPrices = {};
 
 // ---------- nav shadow, hero card rotation ----------
@@ -359,17 +357,11 @@ function drawGroups() {
   $("#cats").innerHTML = GROUPS[st.group].map(c => `<button type="button" class="chip ${st.cats.includes(c) ? "on" : ""}" data-c="${c}" aria-pressed="${st.cats.includes(c)}">${c}</button>`).join("");
   $$("#cats .chip").forEach(b => b.onclick = () => { const c = b.dataset.c; st.cats = st.cats.includes(c) ? st.cats.filter(x => x !== c) : [...st.cats, c]; autoMetric(); drawAll(); });
 }
-function availableMetrics() {
-  if (st.rewardOn || st.prizeOn) return ["time"];
-  if (st.cats.length && st.cats.every(c => c === "Walking")) return ["steps", "km", "time"];
-  if (st.cats.length && st.cats.every(c => DISTANCE.has(c))) return ["km", "time"];
-  return ["time"];
-}
+function availableMetrics() { return ["time"]; }
 function autoMetric() { const m = availableMetrics(); if (!m.includes(st.metric)) { st.metric = m[0]; st.target = METRICS[st.metric].def; } }
 function drawMetric() {
   const m = availableMetrics();
-  $("#metric").innerHTML = m.map(k => `<button type="button" data-m="${k}" class="${st.metric === k ? "on" : ""}" aria-pressed="${st.metric === k}">${METRICS[k].label}</button>`).join("");
-  $$("#metric button").forEach(b => b.onclick = () => { st.metric = b.dataset.m; st.target = METRICS[st.metric].def; drawAll(); });
+  $("#metric").innerHTML = `<b>${METRICS[st.metric].label}</b>`;
   $("#metricHelp").textContent = METRICS[st.metric].help;
   $("#targetUnit").textContent = METRICS[st.metric].unit; $("#target").value = st.target;
 }
@@ -431,7 +423,7 @@ function drawPlaces() {
 function suggestRule() {
   const act = st.cats[0] || "it";
   const verb = { Running:"Run", Walking:"Walk", Cycling:"Ride", Swimming:"Swim", Reading:"Read", Meditation:"Meditate", Yoga:"Do yoga", Studying:"Study", Journaling:"Journal", Cooking:"Cook", Workout:"Work out", Gym:"Train", Writing:"Write", Language:"Practise a language", Coding:"Code", "Music practice":"Practise music", Art:"Make art", Cleaning:"Tidy up", Work:"Focus", Sport:"Play sport", Hiking:"Hike", Dance:"Dance", Pilates:"Do Pilates", Boxing:"Box", HIIT:"Do HIIT", Tennis:"Play tennis", Football:"Play football", Basketball:"Play basketball", Drawing:"Draw", Painting:"Paint", Photography:"Shoot", Singing:"Sing", Guitar:"Play guitar", Piano:"Play piano", Baking:"Bake", Gardening:"Garden", Breathwork:"Breathe", Prayer:"Pray", Volunteering:"Volunteer", Podcasts:"Listen", Audiobooks:"Listen" }[act] || "Do it";
-  return st.metric === "km" ? `${verb} ${st.target} km a day` : st.metric === "steps" ? `${whole(st.target)} steps a day` : `${verb} ${st.target} min a day`;
+  return `${verb} ${st.target} min a day`;
 }
 let ruleTouched = false, titleTouched = false;
 // A name from the activity, the length and the brand: "Nike Run Week", "14-Day Reading", "Calm 30-Day Meditation".
@@ -446,9 +438,9 @@ function suggestTitle() {
 // One-tap starting points. Each fills the activity, how it's measured, the target, the length and (if you
 // haven't written your own) the name and rule.
 const IDEAS = [
-  { name:"Run week", note:"3 km a day · 7 days", group:"Exercise", cats:["Running"], metric:"km", target:3, days:7 },
+  { name:"Run week", note:"30 min a day · 7 days", group:"Exercise", cats:["Running"], metric:"time", target:30, days:7, reward:true },
   { name:"Reading month", note:"20 min a day · 30 days", group:"Learning", cats:["Reading"], metric:"time", target:20, days:30, reward:true },
-  { name:"10k steps", note:"10,000 steps · 14 days", group:"Exercise", cats:["Walking"], metric:"steps", target:10000, days:14 },
+  { name:"Walk more", note:"30 min a day · 14 days", group:"Exercise", cats:["Walking"], metric:"time", target:30, days:14, reward:true },
   { name:"Mindful mornings", note:"10 min a day · 21 days", group:"Mind", cats:["Meditation", "Breathwork"], metric:"time", target:10, days:21, reward:true },
   { name:"Gym streak", note:"45 min a day · 14 days", group:"Exercise", cats:["Gym", "Workout"], metric:"time", target:45, days:14, reward:true },
   { name:"Study sprint", note:"1 hr a day · 14 days", group:"Learning", cats:["Studying"], metric:"time", target:60, days:14, reward:true },
@@ -461,7 +453,6 @@ function drawIdeas() {
     Object.assign(st, { group:x.group, cats:[...x.cats], metric:x.metric, target:x.target, days:x.days });
     // Rewards are optional and folded away: an idea only suggests the days needed, ready if they turn one on.
     if (x.reward && !st.rewardOn) $("#rewardDays").value = Math.max(1, Math.round(x.days * 0.7));
-    if (st.metric !== "time") { st.rewardOn = false; st.prizeOn = false; }
     titleTouched = false; ruleTouched = false; $("#title").value = "";
     autoMetric(); drawAll(); saveDraft();
     $("#title").closest(".panel").scrollIntoView({ behavior:"smooth", block:"center" });
@@ -509,6 +500,8 @@ function loadDraft() {
     const d = JSON.parse(localStorage.getItem(DRAFT_KEY) || "null");
     if (!d || Date.now() - d.at > 30 * 864e5) return false;
     Object.assign(st, d.st, { logo:null });
+    // Drafts saved when distance and steps were offered come back as Time.
+    if (st.metric !== "time") { st.metric = "time"; st.target = METRICS.time.def; }
     if (st.start < addDays(hkToday(), 5)) st.start = addDays(hkToday(), 14);
     for (const [id, v] of Object.entries(d.fields || {})) if ($("#" + id) && v) $("#" + id).value = v;
     titleTouched = !!d.titleTouched; ruleTouched = !!d.ruleTouched;
@@ -576,7 +569,7 @@ $("#country").innerHTML = COUNTRY_CODES.map(c => ({ c, n: countryName(c) })).sor
 $("#country").value = "HK";
 $("#country").onchange = e => { st.region = e.target.value; drawPreview(); quote(); };
 $("#cap").oninput = e => { st.cap = Number(e.target.value); $$("#capPresets button").forEach(b => { const on = Number(b.dataset.c) === st.cap; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); }); $("#capVal").textContent = whole(st.cap) + " spots"; quote(); };
-// Rewards: turning one on switches the challenge to Time, since rewards can't go on Apple Health challenges.
+// Rewards: a reward for finishing and a prize for the top 3, both optional.
 function drawRewards() {
   $("#rewardBox").classList.toggle("hidden", !st.rewardOn); $("#rewardOn").checked = st.rewardOn;
   $("#prizeBox").classList.toggle("hidden", !st.prizeOn); $("#prizeOn").checked = st.prizeOn;
